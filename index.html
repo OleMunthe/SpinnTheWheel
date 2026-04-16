@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Spinn The Wheel</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+}
+
+/* ===== BAKGRUNN ===== */
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: radial-gradient(circle at top, #1e3c72, #0f2027);
+    color: white;
+    padding: 20px;
+}
+
+/* ===== KORT ===== */
+.card {
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(12px);
+    border-radius: 25px;
+    padding: 30px;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.4);
+    text-align: center;
+    max-width: 420px;
+    width: 100%;
+}
+
+/* ===== TITTEL ===== */
+h1 {
+    margin-bottom: 20px;
+    font-size: clamp(1.6rem, 4vw, 2.3rem);
+}
+
+/* ===== RESULTAT ===== */
+#result {
+    min-height: 40px;
+    margin-bottom: 15px;
+    font-size: 1.6rem;
+    font-weight: bold;
+    opacity: 0;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+    transform: translateY(10px);
+}
+
+#result.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* ===== HJUL ===== */
+#wheel-container {
+    position: relative;
+    width: min(280px, 80vw);
+    height: min(280px, 80vw);
+    margin: 0 auto 25px;
+}
+
+/* ===== PIL ===== */
+#pointer {
+    position: absolute;
+    top: -16px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 16px solid transparent;
+    border-right: 16px solid transparent;
+    border-top: 22px solid #fff;
+    z-index: 5;
+}
+
+/* ===== HJUL ===== */
+#wheel {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: conic-gradient(
+        #f21313 0deg 180deg,
+        #18b60a 180deg 360deg
+    );
+    border: 8px solid rgba(255,255,255,0.85);
+    position: relative;
+    transition: transform 3s cubic-bezier(.17,.67,.12,1);
+    box-shadow:
+        inset 0 0 25px rgba(255,255,255,0.2),
+        0 20px 35px rgba(0,0,0,0.45);
+}
+
+/* ===== TEKST PÅ HJUL ===== */
+.label {
+    position: absolute;
+    width: 50%;
+    height: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: clamp(2.5rem, 8vw, 3.8rem);
+    font-weight: bold;
+    text-shadow: 0 4px 10px rgba(0,0,0,0.5);
+}
+
+.ja {
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%) rotate(-90deg);
+}
+
+.nei {
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%) rotate(90deg);
+}
+
+/* ===== KNAPP ===== */
+#spin {
+    padding: 14px 35px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    border: none;
+    border-radius: 40px;
+    cursor: pointer;
+    background: linear-gradient(135deg, #ffffff, #dce3ea);
+    color: #0f2027;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+#spin:hover {
+    transform: translateY(-2px);
+}
+
+#spin:active {
+    transform: translateY(1px);
+}
+
+/* ===== PC-forbedring ===== */
+@media (min-width: 768px) {
+    #wheel-container {
+        width: 320px;
+        height: 320px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+    <h1>Kan dere slutte tidligere?</h1>
+
+    <div id="result"></div>
+
+    <div id="wheel-container">
+        <div id="pointer"></div>
+        <div id="wheel">
+            <div class="label ja">JA</div>
+            <div class="label nei">NEI</div>
+        </div>
+    </div>
+
+    <button id="spin">🎡 Spinn hjulet</button>
+
+</div>
+
+<script>
+const wheel = document.getElementById('wheel');
+const button = document.getElementById('spin');
+const result = document.getElementById('result');
+let spinning = false;
+
+button.addEventListener('click', () => {
+    if (spinning) return;
+    spinning = true;
+
+    result.classList.remove('show');
+    result.textContent = '';
+
+    // Nullstill
+    wheel.style.transition = 'none';
+    wheel.style.transform = 'rotate(0deg)';
+    wheel.offsetHeight;
+
+    // ✅ RIGGET: alltid NEI (180–359 grader)
+    const extraSpins = Math.floor(Math.random() * 3) + 3; // 3–5 runder
+    const forcedNeiDegree = Math.floor(Math.random() * 180) + 180;
+    const totalRotation = extraSpins * 360 + forcedNeiDegree;
+
+    wheel.style.transition = 'transform 3s cubic-bezier(.17,.67,.12,1)';
+    wheel.style.transform = `rotate(${totalRotation}deg)`;
+
+    // Vis resultat
+    setTimeout(() => {
+        result.textContent = '❌ NEI!';
+        result.style.color = '#ff8a80';
+        result.classList.add('show');
+        spinning = false;
+    }, 3000);
+});
+</script>
+
+</body>
+</html>
